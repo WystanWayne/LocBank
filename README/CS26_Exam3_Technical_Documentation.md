@@ -839,7 +839,7 @@ SQLite provides a more organized way to store account and transaction records, w
 - SQLite. *SQLite Documentation*. https://www.sqlite.org/docs.html
 - [Add other references actually used during development.]
 
-## Appendix A. Example Project Layout
+## Appendix A. Project Layout
 
 ```text
 LocBank/
@@ -857,4 +857,7 @@ LocBank/
 └── screenshots/
     ├── LocBank_Screenshots.pdf
     ├── LocBank_Test_Screenshots.pdf
+└── readme/
+    ├── CS26_Exam2_Desabille_WystanWayne.md
+    ├── CS26_Exam3_Technical_Documentation.md
 ```
