@@ -632,7 +632,13 @@ After successful registration, the system creates a customer login and a linked 
 | `QHBoxLayout` | Organizes widgets horizontally |
 | `QFormLayout` | Organizes form labels and input fields |
 
-### 5.3 Signals, Slots, and Event Handling
+### 5.3 Layout Module (`Layout.py`)
+
+`Layout.py` contains reusable visual components and styling helpers shared by the PyQt6 windows. It can define common colors, fonts, spacing, button and input-field styles, headers, and navigation components. The login, customer, and administrator GUI modules can import these helpers so the application has a consistent appearance.
+
+The layout module is responsible for presentation only. Login verification, account operations, transaction processing, and database access should remain in their respective modules.
+
+### 5.4 Signals, Slots, and Event Handling
 
 PyQt uses signals and slots to respond to user actions. For example, clicking a deposit button triggers a connected function that processes the deposit.
 
@@ -666,7 +672,7 @@ class DepositWindow(QWidget):
 
 **Explanation:** The `clicked` signal is emitted when the user presses the button. PyQt then calls the connected `on_deposit_clicked()` method. In the completed workflow, this method should read and validate the amount, call the transaction manager, refresh the displayed balance, and show the result.
 
-### 5.4 Integration Workflow
+### 5.5 Integration Workflow
 
 1. A new customer selects **Register** and completes the registration form. An existing customer enters their username and password on the login screen.
 2. The registration service validates required fields, checks that the username is available, confirms that the password fields match, and hashes the password.
@@ -843,21 +849,27 @@ SQLite provides a more organized way to store account and transaction records, w
 
 ```text
 LocBank/
+│
 ├── Main.py
 ├── Database.py
 ├── Models.py
 ├── Authentication.py
 ├── Account_management.py
 ├── Transactions.py
+│
+├── Layout.py
 ├── LogIn_GUI.py
 ├── Users_GUI.py
 ├── Administrator_GUI.py
+│
 ├── data/
 │   └── locbank.db
-└── screenshots/
-    ├── LocBank_Screenshots.pdf
-    ├── LocBank_Test_Screenshots.pdf
+│
+├── screenshots/
+│   ├── LocBank_Screenshots.pdf
+│   └── LocBank_Test_Screenshots.pdf
+│
 └── readme/
     ├── CS26_Exam2_Desabille_WystanWayne.md
-    ├── CS26_Exam3_Technical_Documentation.md
+    └── CS26_Exam3_Technical_Documentation.md
 ```

@@ -123,13 +123,21 @@ LocBank/
 |---|---|
 | `Main.py` | Starts the program, loads saved data, and opens the login window. |
 | `LogIn_GUI.py` | Displays the login window and opens the screen assigned to the user's role. |
-| `Layout.py` | Holds shared GUI layout and style settings. |
+| `Layout.py` | Provides reusable GUI layouts and shared visual styling, such as widget arrangement, colors, fonts, spacing, and common interface components. |
 | `Users_GUI.py` | User screen for balance inquiry, deposits, internal transfers, external transfers, external withdrawals, and transaction history. |
 | `Administrator_GUI.py` | Administrator screen for creating and managing user accounts, managing account records, and viewing system records. |
 | `Account_management.py` | Contains account creation, account lookup, digital deposit, balance, and savings-interest functions. |
 | `Transactions.py` | Contains internal transfer, simulated external deposit, external transfer, external cash-out, and transaction-recording functions. |
 | `File_handler.py` | Saves and loads account, linked-destination, and transaction data using JSON. |
 | `data/Bank_data.json` | Stores the records between runs. |
+
+### 5.1 Role of `Layout.py`
+
+`Layout.py` is responsible for reusable visual components and layout settings shared by the LocBank interface. It can define common window dimensions, spacing, colors, fonts, button styles, labels, and helper functions for arranging widgets. The login, user, and administrator screens can use these shared components so the application has a consistent appearance.
+
+The layout module should contain presentation code only. Account creation, balance calculations, interest processing, transfers, and JSON saving/loading belong in the appropriate banking or file-handling modules. The GUI screens call those modules when a user performs an action.
+
+The exact layout functions and styles should be updated to match the GUI framework and components used in the completed program. This documentation describes the proposed responsibility of `Layout.py`; it does not claim that every reusable component has already been implemented.
 
 The modules are connected using Python imports. For example, the user screen can import account and transaction functions instead of duplicating the banking logic.
 
