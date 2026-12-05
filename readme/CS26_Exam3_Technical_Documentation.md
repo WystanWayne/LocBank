@@ -856,7 +856,7 @@ LocBank/
 ├── Authentication.py
 ├── Account_management.py
 ├── Transactions.py
-│
+
 ├── LogIn_GUI.py
 ├── Users_GUI.py
 ├── Administrator_GUI.py
