@@ -16,22 +16,19 @@
 
 ### 2.1 Problem Description
 
-Managing bank accounts and transactions manually can be slow and error-prone. Handwritten or separately stored records can contain calculation mistakes, become misplaced, and make previous transactions difficult to trace. In Exam 2, LocBank stored its records using Python lists and dictionaries saved in a JSON file. This approach made it harder to search records, maintain related information, and manage transactions consistently.
-
-LocBank is redesigned as a desktop banking application that uses object-oriented programming, an SQLite database, and a PyQt6 graphical user interface. It allows users to manage bank accounts and perform simulated banking transactions through a desktop application.
+Managing bank accounts and transactions manually can be slow and error-prone. Handwritten or separately stored records can contain calculation mistakes, become misplaced, and make previous transactions difficult to trace. LocBank uses a structured SQLite database to keep user profiles, bank accounts, and transaction records organized and connected.
 
 ### 2.2 Intended Users
 
-- **Customer:** View account information, check balances, deposit, withdraw, transfer funds, and review transaction history.
-- **Bank Staff:** Manage customer accounts and assist with banking transactions.
+- **Customer:** Create a personal LocBank account through registration, sign in, view account information, check balances, deposit, withdraw, transfer funds, and review transaction history.
 - **Administrator:** Manage system users and oversee account and transaction records.
 
 ### 2.3 Objectives
 
-1. Provide a desktop application for managing customer accounts and banking transactions.
+1. Provide a desktop application for customer registration, account management, and banking transactions.
 2. Store user, account, and transaction records in an SQLite database.
 3. Apply object-oriented programming to organize the system into classes.
-4. Provide different access and functions for customers, bank staff, and administrators.
+4. Provide separate access and functions for customers and the administrator.
 5. Validate transactions to prevent invalid amounts and insufficient balances.
 6. Display transaction history and provide clear messages for successful and unsuccessful operations.
 
@@ -39,17 +36,19 @@ LocBank is redesigned as a desktop banking application that uses object-oriented
 
 | ID | Requirement | Intended implementation |
 |---|---|---|
-| FR-01 | User login | Authenticate users using their stored credentials and assigned roles |
-| FR-02 | Account management | Register, view, update, and manage customer accounts |
-| FR-03 | Balance inquiry | Retrieve and display the current account balance |
-| FR-04 | Deposit | Add funds to an account and save the transaction |
-| FR-05 | Withdrawal | Deduct funds after checking the available balance |
-| FR-06 | Internal transfer | Transfer funds between LocBank accounts |
-| FR-07 | External transfer | Simulate transfers to other banks, GCash, PayPal, and linked cards |
-| FR-08 | Transaction history | Display previous deposits, withdrawals, and transfers |
-| FR-09 | Incoming deposits | Simulate deposits coming from external banks or e-wallets |
-| FR-10 | Savings interest | Calculate and record savings interest based on the configured rate |
-| FR-11 | Role-based access | Display functions based on the user's assigned role |
+| FR-01 | User login | Authenticate registered customers and the pre-created administrator using stored credentials and assigned roles |
+| FR-02 | Customer registration | Allow a new customer to create a customer login and linked Savings account through the registration form; assign the Customer role automatically |
+| FR-03 | Administrator login access | Provide a separate, small Admin Login text link on the login screen; authenticate the existing administrator account without exposing public administrator registration |
+| FR-04 | Account management | Register, view, update, and manage customer accounts |
+| FR-05 | Balance inquiry | Retrieve and display the current account balance |
+| FR-06 | Deposit | Add funds to an account and save the transaction |
+| FR-07 | Withdrawal | Deduct funds after checking the available balance |
+| FR-08 | Internal transfer | Transfer funds between LocBank accounts |
+| FR-09 | External transfer | Simulate transfers to other banks, GCash, PayPal, and linked cards |
+| FR-10 | Transaction history | Display previous deposits, withdrawals, and transfers |
+| FR-11 | Incoming deposits | Simulate deposits coming from external banks or e-wallets |
+| FR-12 | Savings interest | Calculate and record savings interest based on the configured rate |
+| FR-13 | Role-based access | Display functions based on the user's assigned role |
 
 **System limitation:** External transfers, incoming deposits, and cash-outs are simulations. The application does not connect to actual banks, GCash, PayPal, ATMs, or payment networks. It does not move real money.
 
@@ -57,7 +56,9 @@ LocBank is redesigned as a desktop banking application that uses object-oriented
 
 | Input | Process | Output |
 |---|---|---|
-| Username and password | Check credentials and user role | Appropriate dashboard |
+| Registration details and credentials | Validate fields, create a Customer user, customer profile, and linked Savings account | New customer account and confirmation |
+| Username and password | Check credentials and user role | Customer dashboard or administrator dashboard |
+| Admin Login text link | Open the separate administrator sign-in view | Administrator login form |
 | Account information | Validate and save account details | Registered or updated account |
 | Account number | Retrieve account information | Account details and current balance |
 | Deposit amount | Validate amount and add it to the balance | Updated balance and transaction record |
@@ -74,8 +75,10 @@ LocBank is redesigned as a desktop banking application that uses object-oriented
 ```text
 User (base class)
 ├── Customer
-├── Staff
 └── Administrator
+
+RegistrationService
+AuthenticationManager
 
 BankAccount
     └── AccountType
@@ -91,19 +94,19 @@ DatabaseManager
 LoginWindow (PyQt6 QWidget)
 MainWindow (PyQt6 QWidget)
 ├── CustomerDashboard
-├── StaffDashboard
 └── AdministratorDashboard
 ```
 
-**Explanation:** The classes represent the main parts of LocBank. The `User` class contains common user information, while `Customer`, `Staff`, and `Administrator` represent different user roles. `BankAccount` handles account information, and `Transaction` represents banking activities. The manager classes handle system operations and database communication, while the PyQt6 classes handle the graphical interface.
+**Explanation:** The classes represent the main parts of LocBank. The `User` class contains common user information, while `Customer` and `Administrator` represent the two user roles. `BankAccount` handles account information, and `Transaction` represents banking activities. The manager classes handle system operations and database communication, while the PyQt6 classes handle the graphical interface.
 
 ### 3.2 Class Responsibilities
 
 | Class | Key attributes | Important methods | Responsibility |
 |---|---|---|---|
-| `User` | user_id, username, password, role | `login()`, `get_details()` | Stores common user information |
+| `User` | user_id, username, password_hash, role | `login()`, `get_details()` | Stores common user information and assigned role |
+| `RegistrationService` | database | `register_customer()` | Validates registration data and creates a customer login, profile, and Savings account |
+| `AuthenticationManager` | database | `authenticate_user()` | Verifies credentials and returns the authenticated user's role |
 | `Customer` | customer_id, full_name, contact_number | `get_details()` | Represents a bank customer |
-| `Staff` | staff_id, full_name | `get_details()` | Represents bank staff |
 | `Administrator` | admin_id, full_name | `get_details()` | Represents a system administrator |
 | `BankAccount` | account_number, account_type, balance, status | `deposit()`, `withdraw()`, `get_balance()` | Represents a bank account |
 | `Transaction` | transaction_id, transaction_type, amount, date | `get_details()` | Represents a banking transaction |
@@ -172,7 +175,7 @@ This helps ensure that balance changes follow the rules of the banking system.
 
 ### 3.5 Inheritance
 
-Inheritance allows a class to use attributes and methods from another class. LocBank uses a common `User` class for information shared by customers, staff, and administrators.
+Inheritance allows a class to use attributes and methods from another class. LocBank uses a common `User` class for information shared by customers and the administrator.
 
 ```python
 class User:
@@ -188,19 +191,13 @@ class Customer(User):
         self.customer_id = customer_id
 
 
-class Staff(User):
-    def __init__(self, user_id, username, staff_id):
-        super().__init__(user_id, username, "Staff")
-        self.staff_id = staff_id
-
-
 class Administrator(User):
     def __init__(self, user_id, username, admin_id):
         super().__init__(user_id, username, "Administrator")
         self.admin_id = admin_id
 ```
 
-The `Customer`, `Staff`, and `Administrator` classes inherit the common information from `User`. The `super()` function calls the parent class constructor.
+The `Customer` and `Administrator` classes inherit the common information from `User`. The `super()` function calls the parent class constructor.
 
 ### 3.6 Polymorphism and Abstraction
 
@@ -217,11 +214,6 @@ class Customer(User):
         return "Customer Dashboard"
 
 
-class Staff(User):
-    def get_dashboard(self):
-        return "Staff Dashboard"
-
-
 class Administrator(User):
     def get_dashboard(self):
         return "Administrator Dashboard"
@@ -232,8 +224,7 @@ The same `get_dashboard()` method produces a different result depending on the u
 ```python
 users = [
     Customer(1, "customer1", 101),
-    Staff(2, "staff1", 201),
-    Administrator(3, "admin1", 301)
+    Administrator(2, "admin1", 301)
 ]
 
 for user in users:
@@ -249,7 +240,9 @@ Abstraction can also be used to define common methods that subclasses must imple
 **Database file:** `locbank.db`  
 **Tables:** `users`, `customers`, `account_types`, `accounts`, `transactions`, `external_destinations`
 
-SQLite is used to store LocBank's records permanently. It replaces the JSON file storage used in the earlier version.
+Customer registration creates related records in `users`, `customers`, and `accounts`. The public registration form can create Customer accounts only. The Administrator account is provisioned separately during initial system setup and is not created through the customer registration form.
+
+SQLite is used to store LocBank's user, account, and transaction records permanently.
 
 The database uses primary keys to identify records and foreign keys to connect related information.
 
@@ -282,7 +275,7 @@ A user can be associated with a customer record. A customer can have one or more
 | user_id | INTEGER | PRIMARY KEY AUTOINCREMENT | Unique user identifier |
 | username | TEXT | UNIQUE, NOT NULL | User login name |
 | password_hash | TEXT | NOT NULL | Stored password hash |
-| role | TEXT | NOT NULL | Customer, Staff, or Administrator |
+| role | TEXT | NOT NULL | Customer or Administrator; public registration assigns Customer only |
 
 **Table: `customers`**
 
@@ -293,6 +286,18 @@ A user can be associated with a customer record. A customer can have one or more
 | full_name | TEXT | NOT NULL | Customer's complete name |
 | contact_number | TEXT | NOT NULL | Customer contact information |
 | address | TEXT | NOT NULL | Customer address |
+
+**Registration data and account creation rules**
+
+- The registration form collects the customer's full name, contact number, address, desired username, password, and password confirmation.
+- All required fields must be completed. The username must be unique, and the password and confirmation must match.
+- The system hashes the password before storing it in `users.password_hash`. It must never store the plain-text password.
+- The application assigns the `Customer` role automatically. The registrant cannot select or request the `Administrator` role.
+- After validation, the system creates one `users` record, one linked `customers` record, and one Savings `accounts` record. The new account starts with a balance of PHP 0.00; any later top-up is processed as a separate transaction.
+- The account number is generated by the application and checked for uniqueness before insertion.
+- These related records must be inserted in one database transaction. If any insert fails, all registration changes are rolled back.
+
+The administrator already has a separate account provisioned during database initialization or authorized setup. The administrator uses the small **Admin Login** text link on the login screen. No public administrator sign-up option is provided.
 
 **Table: `account_types`**
 
@@ -405,6 +410,8 @@ conn.close()
 ```
 
 The `CREATE TABLE IF NOT EXISTS` statement prevents errors when the database setup is executed again and the tables already exist. Foreign-key enforcement is enabled to help maintain relationships between records.
+
+During first-time setup, the application should also ensure that the default `Savings` row exists in `account_types` and provision the authorized Administrator user if one has not already been created. This initialization must not expose administrator credentials in the customer interface. The administrator password should be securely configured and stored only as a password hash. Re-running initialization must not create duplicate administrator records.
 
 ### 4.4 CRUD Operations
 
@@ -556,9 +563,33 @@ The application should catch database errors and display understandable messages
 |                                                  |
 |                 [ LOG IN ]                       |
 |                                                  |
-|              Forgot Password?                    |
+|       New to LocBank? [ Register ]               |
+|                                                  |
+|                                  Admin Login     |
 +--------------------------------------------------+
 ```
+
+The **Register** control opens the customer registration form. **Admin Login** is a small text-style link placed in a corner of the login window, separate from the main customer actions. Selecting it opens a dedicated administrator login view. The administrator account is already provisioned; users cannot create an administrator account through registration.
+
+**Customer Registration Form:**
+
+```text
++--------------------------------------------------+
+|             CREATE A LOCBANK ACCOUNT             |
++--------------------------------------------------+
+| Full Name:          [________________________]   |
+| Contact Number:     [________________________]   |
+| Address:            [________________________]   |
+| Username:           [________________________]   |
+| Password:           [________________________]   |
+| Confirm Password:   [________________________]   |
+|                                                  |
+|              [ CREATE ACCOUNT ]                  |
+|                 [ Back to Login ]                |
++--------------------------------------------------+
+```
+
+After successful registration, the system creates a customer login and a linked Savings account with an initial balance of PHP 0.00. The application displays a confirmation and returns the customer to the login screen, where the new credentials can be used.
 
 **Customer Dashboard:**
 
@@ -579,15 +610,11 @@ The application should catch database errors and display understandable messages
 +--------------------------------------------------+
 ```
 
-**Staff and Administrator dashboards** will display the functions available to their assigned roles. These may include customer account management, account monitoring, and transaction record management.
+**The Customer and Administrator dashboards** display the functions available to their assigned roles. The Administrator dashboard may include customer account management, account monitoring, and transaction record management.
 
 **Screenshot placeholders:**
 
-- `![Login Window](screenshots/login_window.png)`
-- `![Customer Dashboard](screenshots/customer_dashboard.png)`
-- `![Staff Dashboard](screenshots/staff_dashboard.png)`
-- `![Administrator Dashboard](screenshots/administrator_dashboard.png)`
-- `![Transaction Window](screenshots/transaction_window.png)`
+`[LocBank Screenshots](screenshots/LocBank_Screenshots.pdf)`
 
 ### 5.2 GUI Components
 
@@ -596,7 +623,8 @@ The application should catch database errors and display understandable messages
 | `QWidget` | Creates application windows |
 | `QLabel` | Displays titles, labels, and account information |
 | `QLineEdit` | Accepts usernames, passwords, account numbers, and amounts |
-| `QPushButton` | Performs login and banking actions |
+| `QPushButton` | Performs login, registration, and banking actions |
+| `QLabel` | Can display the small Admin Login text link in the corner of the login window |
 | `QTableWidget` | Displays account and transaction records |
 | `QMessageBox` | Displays confirmations, errors, and success messages |
 | `QComboBox` | Selects account types and transaction destinations |
@@ -640,15 +668,17 @@ class DepositWindow(QWidget):
 
 ### 5.4 Integration Workflow
 
-1. The user opens LocBank and enters their login information.
-2. The login window sends the entered credentials for authentication.
-3. The system checks the user record and identifies the user's role.
-4. The appropriate dashboard is displayed.
-5. The user selects a banking operation.
-6. The GUI validates the input and calls the corresponding manager class.
-7. The manager performs the required database operations.
-8. SQLite saves the changes.
+1. A new customer selects **Register** and completes the registration form. An existing customer enters their username and password on the login screen.
+2. The registration service validates required fields, checks that the username is available, confirms that the password fields match, and hashes the password.
+3. The system creates the Customer user record, customer profile, and linked Savings account in one SQLite transaction. The new account starts at PHP 0.00.
+4. The customer receives a confirmation and returns to the login screen.
+5. The customer enters their credentials. The authentication manager verifies the password hash and loads the Customer dashboard.
+6. The administrator selects the small **Admin Login** text link in the corner of the login screen. The separate administrator login view authenticates the already-provisioned administrator account and opens the Administrator dashboard.
+7. After login, the user selects an operation. The GUI validates the input and calls the corresponding manager class.
+8. The manager performs the required database operations, and SQLite saves the changes.
 9. The GUI refreshes the displayed information and shows a success or error message.
+
+The public registration workflow must always assign the Customer role. Administrator credentials and account creation are handled through authorized setup, not through the customer-facing registration form.
 
 **Example – Deposit workflow:**
 
@@ -666,8 +696,10 @@ The following table describes the main functions planned for the LocBank applica
 
 | Function | Responsibility | Layer |
 |---|---|---|
-| `authenticate_user()` | Checks login credentials | Authentication |
-| `add_account()` | Registers a new bank account | Account manager |
+| `register_customer()` | Validates registration data and creates a Customer login, profile, and Savings account | Registration service |
+| `authenticate_user()` | Verifies credentials and retrieves the assigned role | Authentication |
+| `create_initial_admin()` | Provisions the administrator account during authorized first-time setup when one does not already exist | Database initialization |
+| `add_account()` | Creates or manages an account for an existing customer when performed by the administrator | Account manager |
 | `get_account()` | Retrieves account information | Account manager |
 | `update_account()` | Updates account information | Account manager |
 | `get_balance()` | Retrieves the current account balance | Account manager |
@@ -682,7 +714,23 @@ The following table describes the main functions planned for the LocBank applica
 
 ### 6.1 Account Management
 
-Account management allows authorized users to register, view, and update bank account information. Each account has a unique account number, an assigned customer, an account type, a balance, and an account status.
+Account management allows customers to register themselves and allows the administrator to manage existing customer account records. During customer registration, LocBank validates the submitted profile and login details, creates a user with the Customer role, creates the linked customer profile, and generates a unique Savings account number. The account begins with a PHP 0.00 balance. The registration inserts are grouped in one database transaction so an incomplete registration does not leave orphaned records.
+
+The Administrator account is created separately through an authorized initialization process. The login screen provides a small **Admin Login** text link in a corner that opens a separate administrator sign-in view. The customer registration form never offers an Administrator role or administrator account creation.
+
+**Customer registration process:**
+
+1. Collect the full name, contact number, address, username, password, and password confirmation.
+2. Reject missing fields, an already-used username, or passwords that do not match.
+3. Hash the password with a unique salt using a password-hashing method before saving it.
+4. Assign the `Customer` role in the application code; do not accept a role value from the registration form.
+5. Generate a unique account number and identify the configured Savings account type.
+6. Insert the user, customer profile, and bank account records in one SQLite transaction.
+7. Set the initial account balance to PHP 0.00 and the account status to `Active`.
+8. Commit the transaction only after all records are inserted successfully. If an operation fails, roll back the transaction and show an error message.
+9. Display a registration success message and return the customer to the login screen.
+
+The password confirmation is used only to validate the form and is not stored. The administrator account is provisioned separately during authorized setup; its credentials must not be displayed in the public registration interface or embedded as visible default credentials.
 
 ### 6.2 Deposits and Withdrawals
 
@@ -724,35 +772,32 @@ The following test cases describe the expected behavior of LocBank. The actual r
 
 | Test ID | Feature / Scenario | Input or precondition | Expected result | Actual result | Status |
 |---|---|---|---|---|---|
-| T01 | Valid login | Correct username and password | User is logged in and directed to the correct dashboard | [Record result] | Not tested |
-| T02 | Invalid login | Incorrect password | Login is rejected and an error message appears | [Record result] | Not tested |
-| T03 | Account registration | Valid customer and account information | Account is saved in SQLite | [Record result] | Not tested |
-| T04 | Duplicate account number | Register an existing account number | Duplicate account number is rejected | [Record result] | Not tested |
-| T05 | Balance inquiry | Enter an existing account number | Correct account balance is displayed | [Record result] | Not tested |
-| T06 | Valid deposit | Deposit a positive amount | Balance increases and transaction is saved | [Record result] | Not tested |
-| T07 | Invalid deposit | Enter zero or a negative amount | Deposit is rejected | [Record result] | Not tested |
-| T08 | Valid withdrawal | Withdraw an amount within the balance | Balance decreases and transaction is saved | [Record result] | Not tested |
-| T09 | Insufficient balance | Withdraw more than the available balance | Withdrawal is rejected and balance remains unchanged | [Record result] | Not tested |
-| T10 | Internal transfer | Transfer to another existing LocBank account | Sender and receiver balances are updated | [Record result] | Not tested |
-| T11 | Same-account transfer | Use the same account as sender and receiver | Transfer is rejected | [Record result] | Not tested |
-| T12 | External transfer | Enter a valid simulated destination and amount | External transaction is recorded | [Record result] | Not tested |
-| T13 | Transaction history | Open an account's transaction history | Previous transactions are displayed | [Record result] | Not tested |
-| T14 | Role-based access | Log in using different user roles | Each user sees the appropriate dashboard | [Record result] | Not tested |
-| T15 | Database persistence | Close and reopen the application | Previously saved records remain available | [Record result] | Not tested |
+| T01 | Valid customer login | Correct registered customer username and password | Customer is directed to the Customer dashboard | [Record result] | Not tested |
+| T02 | Customer registration | Valid profile details and matching password fields | Customer user, profile, and Savings account are created; initial balance is PHP 0.00 | [Record result] | Not tested |
+| T03 | Duplicate username | Register using an existing username | Registration is rejected and no partial records are saved | [Record result] | Not tested |
+| T04 | Password mismatch | Password and confirmation do not match | Registration is rejected with a clear message | [Record result] | Not tested |
+| T05 | Public administrator registration attempt | Attempt to select or submit Administrator as a role | Public registration cannot create an administrator account | [Record result] | Not tested |
+| T06 | Administrator login link | Select the small Admin Login text link and enter valid administrator credentials | Separate administrator login view opens and authenticates the pre-created administrator | [Record result] | Not tested |
+| T07 | Invalid login | Incorrect password | Login is rejected and an error message appears | [Record result] | Not tested |
+| T08 | Duplicate account number | Attempt to create an account number that already exists | Duplicate account number is rejected | [Record result] | Not tested |
+| T09 | Balance inquiry | Retrieve an existing customer's account | Correct account balance is displayed | [Record result] | Not tested |
+| T10 | Valid deposit | Deposit a positive amount | Balance increases and transaction is saved | [Record result] | Not tested |
+| T11 | Invalid deposit | Enter zero or a negative amount | Deposit is rejected | [Record result] | Not tested |
+| T12 | Valid withdrawal | Withdraw an amount within the balance | Balance decreases and transaction is saved | [Record result] | Not tested |
+| T13 | Insufficient balance | Withdraw more than the available balance | Withdrawal is rejected and balance remains unchanged | [Record result] | Not tested |
+| T14 | Internal transfer | Transfer to another existing LocBank account | Sender and receiver balances are updated | [Record result] | Not tested |
+| T15 | Same-account transfer | Use the same account as sender and receiver | Transfer is rejected | [Record result] | Not tested |
+| T16 | External transfer | Enter a valid simulated destination and amount | External transaction is recorded | [Record result] | Not tested |
+| T17 | Transaction history | Open an account's transaction history | Previous transactions are displayed | [Record result] | Not tested |
+| T18 | Role-based access | Log in as a customer and as the administrator | Each user sees the appropriate dashboard | [Record result] | Not tested |
+| T19 | Database persistence | Close and reopen the application | Previously saved records remain available | [Record result] | Not tested |
+| T20 | Registration rollback | Force a database error during customer registration | No partial user, customer, or account records remain | [Record result] | Not tested |
 
 ### 7.3 Screenshot Evidence
 
 The following screenshots should be captured during actual testing:
 
-- `screenshots/login_success.png` — successful login
-- `screenshots/login_error.png` — invalid login
-- `screenshots/account_registration.png` — account registration
-- `screenshots/deposit_success.png` — successful deposit
-- `screenshots/withdrawal_success.png` — successful withdrawal
-- `screenshots/insufficient_balance.png` — rejected withdrawal
-- `screenshots/transfer_success.png` — successful internal transfer
-- `screenshots/transaction_history.png` — displayed transaction records
-- `screenshots/database_records.png` — saved SQLite records
+`[LocBank Screenshots](screenshots/LocBank_Test_Screenshots.pdf)`
 
 ### 7.4 Debugging and Verification
 
@@ -780,11 +825,11 @@ The following screenshots should be captured during actual testing:
 
 ## 8. Conclusion and Limitations
 
-LocBank is designed to improve the earlier banking management system by using object-oriented programming, SQLite database storage, and a PyQt6 graphical user interface. The new design separates the system into classes that handle users, accounts, transactions, database operations, and GUI interactions.
+LocBank is a desktop banking management application that uses object-oriented programming, SQLite database storage, and a PyQt6 graphical user interface. Customers can register for their own accounts, while the administrator uses a separately provisioned account and a dedicated Admin Login entry point. The new design separates the system into classes that handle users, accounts, transactions, database operations, and GUI interactions.
 
 SQLite provides a more organized way to store account and transaction records, while PyQt6 allows users to perform banking operations through a desktop application. The system also uses validation and database transactions to help prevent invalid operations and incomplete transfers.
 
-**Limitations:** LocBank is an academic simulation and does not connect to real banks or payment services. External transfers, incoming deposits, and cash-outs are simulated. The system also does not provide actual ATM services, real-money processing, or production-level banking security. Additional improvements may include stronger authentication, more advanced security measures, detailed reports, and integration with legitimate financial services if the system is ever developed beyond an academic project.
+**Limitations:** LocBank does not connect to real banks or payment services. External transfers, incoming deposits, and cash-outs are simulated. The system also does not provide actual ATM services, real-money processing, or production-level banking security. Additional improvements may include stronger authentication, more advanced security measures, detailed reports, and integration with legitimate financial services if the system is ever developed.
 
 ## 9. References
 
@@ -806,16 +851,10 @@ LocBank/
 ├── Transactions.py
 ├── LogIn_GUI.py
 ├── Users_GUI.py
-├── Staff_GUI.py
 ├── Administrator_GUI.py
 ├── data/
 │   └── locbank.db
 └── screenshots/
-    ├── login_window.png
-    ├── customer_dashboard.png
-    ├── staff_dashboard.png
-    ├── administrator_dashboard.png
-    ├── deposit_success.png
-    ├── withdrawal_success.png
-    └── transaction_history.png
+    ├── LocBank_Screenshots.pdf
+    ├── LocBank_Test_Screenshots.pdf
 ```
