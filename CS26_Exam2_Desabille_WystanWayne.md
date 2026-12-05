@@ -7,7 +7,7 @@
 
 ## 1. Program Title and Overview
 
-LocBank is an Online Banking Management System prototype that allows users to manage their money through a digital platform. It does not require customers to visit a physical branch, use an ATM, or handle cash. Users can access their account information and perform simulated digital banking transactions through the application.
+LocBank is an Online Banking Management System prototype that allows users to manage their money through a digital platform. It does not require users to visit a physical branch, use an ATM, or handle cash. Users can access their account information and perform simulated digital banking transactions through the application.
 
 The system supports account management, balance inquiries, transaction history, digital deposits (top-ups), internal transfers, and external transfers or cash-outs. Users can move funds between LocBank accounts or simulate sending money to external destinations such as GCash, PayPal, other online banks, and personal cards. Users can also simulate adding money to LocBank from an external e-wallet, bank, or linked card.
 
@@ -15,7 +15,7 @@ LocBank's signature feature is its **15% annual savings interest rate**. Eligibl
 
 ## 2. Problem Description
 
-Managing money across different banking and e-wallet applications can make it difficult to monitor balances and transaction records in one place. Customers may also want their savings to earn interest while keeping the ability to move money digitally.
+Managing money across different banking and e-wallet applications can make it difficult to monitor balances and transaction records in one place. Users may also want their savings to earn interest while keeping the ability to move money digitally.
 
 LocBank addresses this by providing one application for account management, digital money movement, transaction monitoring, and simulated savings growth. Its 15% annual interest feature gives the project a distinct savings benefit. The program uses Python collections to organize account and transaction information and saves records to a JSON file so they can be loaded again when the application is reopened.
 
@@ -43,9 +43,9 @@ LocBank is planned as a graphical online banking prototype using Python. The int
 
 ### Main Features
 
-1. **User login:** Users log in to access the functions available to their account role. The planned roles are customer, staff, and administrator.
-2. **Account management:** Staff and administrators can create or manage LocBank accounts by entering an account number, account holder's name, account type, and starting balance. The system checks for duplicate account numbers and missing information.
-3. **Balance inquiry:** Customers can view their account details and current balance.
+1. **User login:** Users and administrators log in to access the functions available to their role.
+2. **Account management:** Administrators can create or manage LocBank user accounts by entering an account number, an account holder's name, and a starting balance. Every account is automatically created as a Savings account, so users do not need to select an account type. The system checks for duplicate account numbers and missing information.
+3. **Balance inquiry:** Users can view their account details and current balance.
 4. **Digital deposit / top-up:** Simulates adding money to a LocBank account from an external source such as GCash, PayPal, another online bank, or a linked personal card. No physical cash is accepted. The LocBank balance increases and the deposit is recorded.
 5. **LocBank-to-LocBank transfer:** Moves money from one existing LocBank account to another. The sender's balance decreases and the receiver's balance increases by the same amount.
 6. **External transfer:** Simulates sending money from a LocBank account to an external destination, such as GCash, PayPal, another online bank, or a personal card. The LocBank balance is reduced and the transaction is recorded if validation checks pass.
@@ -78,12 +78,13 @@ The example assumes the balance stays at ₱10,000 for the full month. The appli
 
 ### Proposed Rules and Limitations
 
+- LocBank supports only one account type: **Savings**. Every account is automatically treated as a Savings account; users do not choose an account type during registration or account creation.
 - Every LocBank account number must be unique.
 - Required account and destination fields cannot be blank.
 - Every transaction amount must be greater than zero.
 - A cash-out or transfer cannot be greater than the available LocBank balance.
 - A digital deposit must identify a supported sample external source.
-- The 15% annual interest rate applies only to eligible savings accounts in this prototype.
+- The 15% annual interest rate applies to every LocBank account because all accounts are Savings accounts.
 - Monthly interest must be calculated using `balance × 0.15 ÷ 12` and credited no more than once per monthly period.
 - A LocBank transfer must use two different existing LocBank accounts.
 - An external transfer must include a supported destination type and valid sample destination details.
@@ -107,8 +108,7 @@ LocBank/
 ├── LogIn_GUI.py             # login window
 ├── Layout.py                # shared GUI layout and styling
 │
-├── Users_GUI.py             # customer screen
-├── Staff_GUI.py             # staff screen
+├── Users_GUI.py             # user screen
 ├── Administrator_GUI.py     # administrator screen
 │
 ├── Account_management.py    # account creation, balance, and interest operations
@@ -124,15 +124,14 @@ LocBank/
 | `Main.py` | Starts the program, loads saved data, and opens the login window. |
 | `LogIn_GUI.py` | Displays the login window and opens the screen assigned to the user's role. |
 | `Layout.py` | Holds shared GUI layout and style settings. |
-| `Users_GUI.py` | Customer screen for balance inquiry, deposits, internal transfers, external transfers, external withdrawals, and transaction history. |
-| `Staff_GUI.py` | Staff screen for managing customer accounts and assisting with permitted transactions. |
-| `Administrator_GUI.py` | Administrator screen for managing user or account records and viewing system records. |
+| `Users_GUI.py` | User screen for balance inquiry, deposits, internal transfers, external transfers, external withdrawals, and transaction history. |
+| `Administrator_GUI.py` | Administrator screen for creating and managing user accounts, managing account records, and viewing system records. |
 | `Account_management.py` | Contains account creation, account lookup, digital deposit, balance, and savings-interest functions. |
 | `Transactions.py` | Contains internal transfer, simulated external deposit, external transfer, external cash-out, and transaction-recording functions. |
 | `File_handler.py` | Saves and loads account, linked-destination, and transaction data using JSON. |
 | `data/Bank_data.json` | Stores the records between runs. |
 
-The modules are connected using Python imports. For example, the customer screen can import account and transaction functions instead of duplicating the banking logic.
+The modules are connected using Python imports. For example, the user screen can import account and transaction functions instead of duplicating the banking logic.
 
 **Proposed import example:**
 
@@ -159,14 +158,13 @@ accounts = []
 accounts.append({
     "account_number": "1001",
     "account_name": "Alex Santos",
-    "account_type": "Savings",
-    "balance": 5000.00,
+        "balance": 5000.00,
     "annual_interest_rate": 0.15,
     "last_interest_credit": None
 })
 ```
 
-The `accounts` list can contain many account dictionaries. The program can iterate through the list to find, display, update, or remove an account.
+The `accounts` list can contain many account dictionaries. Every account represents a Savings account by default. The program can iterate through the list to find, display, update, or remove an account.
 
 A transaction history can also be stored in a list:
 
@@ -183,14 +181,13 @@ transaction_history.append({
 
 ### 6.2 Dictionary
 
-A dictionary stores the details of one account using key-value pairs. Each value can be accessed using a descriptive key.
+A dictionary stores the details of one account using key-value pairs. Each value can be accessed using a descriptive key. The account type is not stored because all LocBank accounts are Savings accounts.
 
 ```python
 account = {
     "account_number": "1001",
     "account_name": "Alex Santos",
-    "account_type": "Savings",
-    "balance": 5000.00,
+        "balance": 5000.00,
     "annual_interest_rate": 0.15,
     "last_interest_credit": None
 }
@@ -236,7 +233,7 @@ The `TRANSACTION_TYPES` tuple lists the transaction categories. The program uses
 
 | Function | Module | Parameters | Returns | Purpose |
 |---|---|---|---|---|
-| `create_account` | `Account_management.py` | `accounts, number, name, acc_type, balance` | New account dictionary | Validates and creates an account. |
+| `create_account` | `Account_management.py` | `accounts, number, name, balance` | New account dictionary | Validates and creates a Savings account by default. |
 | `find_account` | `Account_management.py` | `accounts, number` | Account dictionary | Finds an account or raises an error if it does not exist. |
 | `deposit` | `Account_management.py` | `account, amount` | Updated balance | Adds a simulated digital deposit to a LocBank account. |
 | `get_balance` | `Account_management.py` | `account` | Balance | Returns the current balance. |
@@ -266,9 +263,6 @@ The function checks that the amount is greater than zero before adding it to the
 
 ```python
 def calculate_interest(account, period):
-    if account["account_type"] != "Savings":
-        raise ValueError("Interest is only available for savings accounts")
-
     if account.get("last_interest_credit") == period:
         raise ValueError("Interest was already credited for this month")
 
@@ -281,7 +275,7 @@ def calculate_interest(account, period):
     return interest
 ```
 
-The function checks that the account is a Savings account and prevents a second interest credit for the same monthly period. It then applies the 15% annual rate as a monthly rate, rounds the interest to two decimal places, adds it to the account balance, and saves the credited month. For example, a balance of ₱10,000 earns ₱125 for one month. The `period` parameter can use a value such as `"2026-12"` to identify the month. The application must supply the correct period and save the updated account data.
+Because every LocBank account is automatically a Savings account, the function applies the 15% annual rate to the account balance. It also prevents a second interest credit for the same monthly period, rounds the interest to two decimal places, adds it to the account balance, and saves the credited month. For example, a balance of ₱10,000 earns ₱125 for one month. The `period` parameter can use a value such as `"2026-12"` to identify the month. The application must supply the correct period and save the updated account data.
 
 ### 7.3 Example: LocBank Transfer Function
 
@@ -394,15 +388,14 @@ LocBank should validate user input before changing account balances or recording
 
 Possible input-validation errors include:
 
-- Empty account holder name or account type.
+- Empty account holder name.
 - Duplicate LocBank account number.
 - Account number that does not exist.
 - Letters or symbols entered in an amount field.
 - Zero or negative transaction amount.
 - Cash-out or transfer amount greater than the available balance.
 - Unsupported external deposit source.
-- Attempt to earn savings interest on a non-savings account.
-- Attempt to credit interest more than once for the same monthly period.
+- - Attempt to credit interest more than once for the same monthly period.
 - Sender and receiver are the same LocBank account.
 - Missing external service or destination details.
 - External withdrawal destination is not linked to the user's account.
@@ -432,7 +425,7 @@ Rejected transactions should leave the account balance unchanged. Programming er
 
 | Test ID | Type | Scenario | Input | Expected Result | Actual Result | Status |
 |---|---|---|---|---|---|---|
-| T01 | Normal | Create a valid LocBank account | 1001, Alex Santos, Savings, 5000.00 | Account is created with the correct details and balance. | Account 1001 was successfully created with the correct details and initial balance of ₱5,000.00. | Pass |
+| T01 | Normal | Create a valid LocBank account | 1001, Alex Santos, 5000.00 | A Savings account is created automatically with the correct details and starting balance. | Account 1001 was successfully created with the correct details and initial balance of ₱5,000.00. | Pass |
 | T02 | Normal | Digital deposit / top-up | Add 1000.00 from a sample GCash source to account 1001. | Balance increases from 5000.00 to 6000.00 and the external deposit is recorded as simulated. | The balance increased to ₱6,000.00, and the simulated GCash deposit was recorded successfully. | Pass |
 | T03 | Normal | LocBank-to-LocBank transfer | Send 1000.00 from 1001 (5000.00) to 1002 (2000.00). | Sender becomes 4000.00 and receiver becomes 3000.00. | The sender's balance became ₱4,000.00, and the receiver's balance became ₱3,000.00. | Pass |
 | T04 | Normal | Simulated external transfer | Send 500.00 from account 1001 to a sample GCash destination. | LocBank balance decreases by 500.00 and a simulated external transfer is recorded. | The balance decreased by ₱500.00, and the simulated external transfer was recorded successfully. | Pass |
@@ -445,11 +438,10 @@ Rejected transactions should leave the account balance unchanged. Programming er
 | T11 | Invalid | Text in amount field | Amount: `abc` | Error message appears and the application continues running. | The system displayed an error message for the invalid amount and continued running. | Pass |
 | T12 | File | Data persistence | Save a transaction, close the program, and reopen it. | Account balance and transaction history are still available. | The saved account balance and transaction history were successfully loaded after reopening the program. | Pass |
 | T13 | Normal | Monthly savings interest | Savings balance ₱10,000.00; apply one monthly interest credit. | Interest earned is ₱125.00 and the new balance is ₱10,125.00. | The system credited ₱125.00 in interest, bringing the savings balance to ₱10,125.00. | Pass |
-| T14 | Invalid | Interest on a non-savings account | Apply interest to a non-savings account. | Interest is rejected and the balance remains unchanged. | The system rejected the interest credit because the account was not a savings account. The balance remained unchanged. | Pass |
-| T15 | Boundary | Duplicate monthly interest credit | Attempt to credit interest twice for the same month. | The second credit is rejected or prevented; interest is not duplicated. | The system prevented the second interest credit for the same month. The interest was not duplicated. | Pass |
-| T16 | Normal | External digital deposit | Add ₱750.00 from a sample PayPal or GCash source. | LocBank balance increases by ₱750.00 and an External Deposit record is saved. | The balance increased by ₱750.00, and the External Deposit transaction was successfully saved. | Pass |
+| T14 | Boundary | Duplicate monthly interest credit | Attempt to credit interest twice for the same month. | The second credit is rejected or prevented; interest is not duplicated. | The system prevented the second interest credit for the same month. The interest was not duplicated. | Pass |
+| T15 | Normal | External digital deposit | Add ₱750.00 from a sample PayPal or GCash source. | LocBank balance increases by ₱750.00 and an External Deposit record is saved. | The balance increased by ₱750.00, and the External Deposit transaction was successfully saved. | Pass |
 
-All 16 test cases passed.
+All 15 test cases passed.
 
 ### 10.2 Debugging and Verification
 
@@ -482,7 +474,7 @@ LocBank does not accept physical cash, dispense physical cash, or connect to rea
 - The application does not connect to GCash, PayPal, card networks, or other banks.
 - The project uses one currency unless additional currency support is implemented.
 - Login security and user permissions are limited to what is implemented in the prototype.
-- The system is an educational project and must not be used to store or process real customer funds.
+- The system is an educational project and must not be used to store or process real user funds.
 
 **Possible improvements:**
 
