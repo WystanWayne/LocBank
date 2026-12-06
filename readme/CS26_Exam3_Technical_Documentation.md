@@ -846,7 +846,6 @@ LocBank/
 │
 ├── Main.py
 ├── Database.py
-├── Authentication.py
 ├── Account_management.py
 ├── Transactions.py
 │
