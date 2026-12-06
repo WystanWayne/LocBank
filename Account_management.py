@@ -1,5 +1,6 @@
 class AccountManagement:
 
+    # Initialize database connection
     def __init__(self, database):
         self.database = database
 
