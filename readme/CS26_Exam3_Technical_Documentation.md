@@ -843,7 +843,7 @@ SQLite provides a more organized way to store account and transaction records, w
 
 ```text
 LocBank/
-│
+│.
 ├── Main.py
 ├── Database.py
 ├── Authentication.py
