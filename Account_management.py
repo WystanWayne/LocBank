@@ -1,44 +1,65 @@
 class AccountManagement:
 
-    # Initialize database connection
+    # Receives the DatabaseManager object to access the database.
     def __init__(self, database):
         self.database = database
 
 
-    # Get customer account
+    # Retrieves the account information of a customer using their customer ID.
     def get_account(self, customer_id):
         connection = self.database.connect()
 
         account = connection.execute("""
-            SELECT *
+            SELECT
+                accounts.account_id,
+                accounts.customer_id,
+                accounts.account_number,
+                accounts.balance,
+                accounts.status,
+                account_types.type_name,
+                account_types.interest_rate
             FROM accounts
-            WHERE customer_id = ?
+            INNER JOIN account_types
+            ON accounts.account_type_id = account_types.account_type_id
+            WHERE accounts.customer_id = ?
         """, (customer_id,)).fetchone()
 
         return account
 
 
-    # Check account balance
+    # Retrieves the current balance of a customer's account.
     def get_balance(self, customer_id):
-        account = self.get_account(customer_id)
+        connection = self.database.connect()
 
-        if account is None:
-            return None
+        account = connection.execute("""
+            SELECT balance
+            FROM accounts
+            WHERE customer_id = ?
+        """, (customer_id,)).fetchone()
 
-        return account["balance"]
+        if account is not None:
+            return account["balance"]
+
+        return None
 
 
-    # Get account number
+    # Retrieves the account number of a customer's account.
     def get_account_number(self, customer_id):
-        account = self.get_account(customer_id)
+        connection = self.database.connect()
 
-        if account is None:
-            return None
+        account = connection.execute("""
+            SELECT account_number
+            FROM accounts
+            WHERE customer_id = ?
+        """, (customer_id,)).fetchone()
 
-        return account["account_number"]
+        if account is not None:
+            return account["account_number"]
+
+        return None
 
 
-    # Get customer information
+    # Retrieves the personal information of a customer using their customer ID.
     def get_customer(self, customer_id):
         connection = self.database.connect()
 
