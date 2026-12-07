@@ -1,158 +1,212 @@
-import sqlite3
 from datetime import datetime
-
 
 
 class Transactions:
 
-    # Initialize database connection
+    # Receives the DatabaseManager object to access the database.
     def __init__(self, database):
         self.database = database
 
-    # Deposit money
+
+    # Deposits money into a customer's account.
     def deposit(self, customer_id, amount):
-        if amount <= 0:
-            return False, "Invalid deposit amount."
-
         connection = self.database.connect()
 
-        try:
-            with connection:
-                account = connection.execute("""
-                    SELECT account_id FROM accounts
-                    WHERE customer_id = ? AND status = 'Active'
-                """, (customer_id,)).fetchone()
+        # Checks if the amount is greater than zero.
+        if amount <= 0:
+            return "Deposit amount must be greater than zero."
 
-                if account is None:
-                    return False, "Account not found."
+        # Retrieves the customer's account.
+        account = connection.execute("""
+            SELECT account_id, balance, status
+            FROM accounts
+            WHERE customer_id = ?
+        """, (customer_id,)).fetchone()
 
-                account_id = account["account_id"]
+        if account is None:
+            return "Account not found."
 
-                connection.execute("""
-                    UPDATE accounts
-                    SET balance = balance + ?
-                    WHERE account_id = ?
-                """, (amount, account_id))
+        if account["status"] != "Active":
+            return "This account is not active."
 
-                connection.execute("""
-                    INSERT INTO transactions
-                    (account_id, transaction_type, amount, description, transaction_date)
-                    VALUES (?, ?, ?, ?, ?)
-                """, (account_id, "Deposit", amount, "Cash deposit", datetime.now().strftime("%Y-%m-%d %H:%M:%S")))
+        # Calculates the new account balance.
+        new_balance = account["balance"] + amount
 
-            return True, "Deposit successful."
+        # Gets the current date and time.
+        transaction_date = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
-        except sqlite3.Error as error:
-            return False, f"Deposit failed: {error}"
+        # Updates the balance and records the deposit together.
+        with connection:
+            connection.execute("""
+                UPDATE accounts
+                SET balance = ?
+                WHERE account_id = ?
+            """, (new_balance, account["account_id"]))
+
+            connection.execute("""
+                INSERT INTO transactions
+                (account_id, transaction_type, amount, description,
+                 transaction_date, related_account)
+                VALUES (?, ?, ?, ?, ?, ?)
+            """, (
+                account["account_id"],
+                "Deposit",
+                amount,
+                "Cash deposit",
+                transaction_date,
+                None
+            ))
+
+        return "Deposit successful."
 
 
-    # Withdraw money
+    # Withdraws money from a customer's account.
     def withdraw(self, customer_id, amount):
-        if amount <= 0:
-            return False, "Invalid withdrawal amount."
-
         connection = self.database.connect()
 
-        try:
-            with connection:
-                account = connection.execute("""
-                    SELECT account_id, balance FROM accounts
-                    WHERE customer_id = ? AND status = 'Active'
-                """, (customer_id,)).fetchone()
+        # Checks if the amount is greater than zero.
+        if amount <= 0:
+            return "Withdrawal amount must be greater than zero."
 
-                if account is None:
-                    return False, "Account not found."
+        # Retrieves the customer's account.
+        account = connection.execute("""
+            SELECT account_id, balance, status
+            FROM accounts
+            WHERE customer_id = ?
+        """, (customer_id,)).fetchone()
 
-                if account["balance"] < amount:
-                    return False, "Insufficient balance."
+        if account is None:
+            return "Account not found."
 
-                account_id = account["account_id"]
+        if account["status"] != "Active":
+            return "This account is not active."
 
-                connection.execute("""
-                    UPDATE accounts
-                    SET balance = balance - ?
-                    WHERE account_id = ?
-                """, (amount, account_id))
+        # Checks if the account has enough balance.
+        if account["balance"] < amount:
+            return "Insufficient balance."
 
-                connection.execute("""
-                    INSERT INTO transactions
-                    (account_id, transaction_type, amount, description, transaction_date)
-                    VALUES (?, ?, ?, ?, ?)
-                """, (account_id, "Withdrawal", amount, "Cash withdrawal", datetime.now().strftime("%Y-%m-%d %H:%M:%S")))
+        # Calculates the remaining balance.
+        new_balance = account["balance"] - amount
 
-            return True, "Withdrawal successful."
+        # Gets the current date and time.
+        transaction_date = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
-        except sqlite3.Error as error:
-            return False, f"Withdrawal failed: {error}"
+        # Updates the balance and records the withdrawal together.
+        with connection:
+            connection.execute("""
+                UPDATE accounts
+                SET balance = ?
+                WHERE account_id = ?
+            """, (new_balance, account["account_id"]))
+
+            connection.execute("""
+                INSERT INTO transactions
+                (account_id, transaction_type, amount, description,
+                 transaction_date, related_account)
+                VALUES (?, ?, ?, ?, ?, ?)
+            """, (
+                account["account_id"],
+                "Withdrawal",
+                amount,
+                "Cash withdrawal",
+                transaction_date,
+                None
+            ))
+
+        return "Withdrawal successful."
 
 
-    # Transfer money
+    # Transfers money from a customer's account to another LocBank account.
     def transfer(self, sender_customer_id, receiver_account_number, amount):
-        if amount <= 0:
-            return False, "Invalid transfer amount."
-
         connection = self.database.connect()
 
-        try:
-            with connection:
+        # Checks if the transfer amount is greater than zero.
+        if amount <= 0:
+            return "Transfer amount must be greater than zero."
 
-                # Get sender account
-                sender = connection.execute("""
-                    SELECT account_id, account_number, balance FROM accounts
-                    WHERE customer_id = ? AND status = 'Active'
-                """, (sender_customer_id,)).fetchone()
+        # Retrieves the sender's account.
+        sender = connection.execute("""
+            SELECT account_id, account_number, balance, status
+            FROM accounts
+            WHERE customer_id = ?
+        """, (sender_customer_id,)).fetchone()
 
-                if sender is None:
-                    return False, "Sender account not found."
+        if sender is None:
+            return "Sender account not found."
 
-                # Get receiver account
-                receiver = connection.execute("""
-                    SELECT account_id, account_number FROM accounts
-                    WHERE account_number = ?
-                    AND status = 'Active'
-                """, (receiver_account_number,)).fetchone()
+        if sender["status"] != "Active":
+            return "Sender account is not active."
 
-                if receiver is None:
-                    return False, "Receiver account not found."
+        # Retrieves the receiver's account using their account number.
+        receiver = connection.execute("""
+            SELECT account_id, account_number, balance, status
+            FROM accounts
+            WHERE account_number = ?
+        """, (receiver_account_number,)).fetchone()
 
-                if sender["account_id"] == receiver["account_id"]:
-                    return False, "You cannot transfer to your own account."
+        if receiver is None:
+            return "Receiver account not found."
 
-                if sender["balance"] < amount:
-                    return False, "Insufficient balance."
+        if receiver["status"] != "Active":
+            return "Receiver account is not active."
 
-                current_date = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        # Prevents transferring money to the same account.
+        if sender["account_id"] == receiver["account_id"]:
+            return "You cannot transfer money to your own account."
 
-                # Deduct from sender
-                connection.execute("""
-                    UPDATE accounts
-                    SET balance = balance - ?
-                    WHERE account_id = ?
-                """, (amount, sender["account_id"]))
+        # Checks if the sender has enough balance.
+        if sender["balance"] < amount:
+            return "Insufficient balance."
 
-                # Add to receiver
-                connection.execute("""
-                    UPDATE accounts
-                    SET balance = balance + ?
-                    WHERE account_id = ?
-                """, (amount, receiver["account_id"]))
+        # Calculates the new balances.
+        sender_balance = sender["balance"] - amount
+        receiver_balance = receiver["balance"] + amount
 
-                # Record sender transaction
-                connection.execute("""
-                    INSERT INTO transactions
-                    (account_id, transaction_type, amount, description, transaction_date, related_account)
-                    VALUES (?, ?, ?, ?, ?, ?)
-                """, (sender["account_id"], "Transfer Out", amount, "Money transfer", current_date, receiver["account_number"]))
+        # Gets the current date and time.
+        transaction_date = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
-                # Record receiver transaction
-                connection.execute("""
-                    INSERT INTO transactions
-                    (account_id, transaction_type, amount,
-                     description, transaction_date, related_account)
-                    VALUES (?, ?, ?, ?, ?, ?)
-                """, (receiver["account_id"], "Transfer In", amount, "Received money transfer", current_date, sender["account_number"]))
+        # Updates both balances and records both sides of the transfer.
+        with connection:
+            connection.execute("""
+                UPDATE accounts
+                SET balance = ?
+                WHERE account_id = ?
+            """, (sender_balance, sender["account_id"]))
 
-            return True, "Transfer successful."
+            connection.execute("""
+                UPDATE accounts
+                SET balance = ?
+                WHERE account_id = ?
+            """, (receiver_balance, receiver["account_id"]))
 
-        except sqlite3.Error as error:
-            return False, f"Transfer failed: {error}"
+            # Records the sender's transfer.
+            connection.execute("""
+                INSERT INTO transactions
+                (account_id, transaction_type, amount, description,
+                 transaction_date, related_account)
+                VALUES (?, ?, ?, ?, ?, ?)
+            """, (
+                sender["account_id"],
+                "Transfer",
+                amount,
+                "Transfer sent",
+                transaction_date,
+                receiver["account_number"]
+            ))
+
+            # Records the receiver's transfer.
+            connection.execute("""
+                INSERT INTO transactions
+                (account_id, transaction_type, amount, description,
+                 transaction_date, related_account)
+                VALUES (?, ?, ?, ?, ?, ?)
+            """, (
+                receiver["account_id"],
+                "Transfer",
+                amount,
+                "Transfer received",
+                transaction_date,
+                sender["account_number"]
+            ))
+
+        return "Transfer successful."
