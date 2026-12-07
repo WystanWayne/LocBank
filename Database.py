@@ -18,6 +18,7 @@ class DatabaseManager:
         # No database connection yet
         self.connection = None
 
+
     def connect(self):
         # Open the database if it is not already connected
         if self.connection is None:
@@ -30,6 +31,7 @@ class DatabaseManager:
             self.connection.execute("PRAGMA foreign_keys = ON")
 
         return self.connection
+
 
     def create_tables(self):
         connection = self.connect()
@@ -109,6 +111,7 @@ class DatabaseManager:
         # Save the table creation changes
         connection.commit()
 
+
     def initialize_account_types(self):
         connection = self.connect()
 
@@ -120,10 +123,12 @@ class DatabaseManager:
 
         connection.commit()
 
+
     def initialize_database(self):
         # Create all tables and the default account type
         self.create_tables()
         self.initialize_account_types()
+
 
     def close(self):
         # Close the database connection
