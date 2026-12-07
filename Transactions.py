@@ -40,7 +40,7 @@ class Transactions:
                     VALUES (?, ?, ?, ?, ?)
                 """, (account_id, "Deposit", amount, "Cash deposit", datetime.now().strftime("%Y-%m-%d %H:%M:%S")))
 
-            return True, "Deposit successful!"
+            return True, "Deposit successful."
 
         except sqlite3.Error as error:
             return False, f"Deposit failed: {error}"
@@ -80,7 +80,7 @@ class Transactions:
                     VALUES (?, ?, ?, ?, ?)
                 """, (account_id, "Withdrawal", amount, "Cash withdrawal", datetime.now().strftime("%Y-%m-%d %H:%M:%S")))
 
-            return True, "Withdrawal successful!"
+            return True, "Withdrawal successful."
 
         except sqlite3.Error as error:
             return False, f"Withdrawal failed: {error}"
@@ -152,7 +152,7 @@ class Transactions:
                     VALUES (?, ?, ?, ?, ?, ?)
                 """, (receiver["account_id"], "Transfer In", amount, "Received money transfer", current_date, sender["account_number"]))
 
-            return True, "Transfer successful!"
+            return True, "Transfer successful."
 
         except sqlite3.Error as error:
             return False, f"Transfer failed: {error}"
