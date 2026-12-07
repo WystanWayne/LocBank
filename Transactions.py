@@ -1,6 +1,7 @@
 from datetime import datetime
 
 
+
 class Transactions:
 
     # Receives the DatabaseManager object to access the database.
