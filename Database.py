@@ -5,39 +5,40 @@ from pathlib import Path
 
 class DatabaseManager:
 
+    # Initializes the database folder, database file path, and connection.
     def __init__(self):
-        # Get the location of the project folder
         self.project_folder = Path(__file__).parent
-
-        # Create the Data folder
         self.data_folder = self.project_folder / "Data"
+
+        # Creates the Data folder if it does not exist.
         self.data_folder.mkdir(exist_ok=True)
 
-        # Set the database file location
+        # Sets the location of the SQLite database file.
         self.database_path = self.data_folder / "locbank.db"
 
-        # Database connection
+        # Stores the database connection.
         self.connection = None
 
 
+    # Opens the SQLite database connection or returns the existing connection.
     def connect(self):
-        # Connect to the database
         if self.connection is None:
             self.connection = sqlite3.connect(self.database_path)
 
-            # Allow accessing columns using their names
+            # Allows database rows to be accessed using column names.
             self.connection.row_factory = sqlite3.Row
 
-            # Enable foreign keys
+            # Enables foreign key relationships in SQLite.
             self.connection.execute("PRAGMA foreign_keys = ON")
 
         return self.connection
 
 
+    # Creates all six tables required by the LocBank system.
     def create_tables(self):
         connection = self.connect()
 
-        # Users Table
+        # User table
         connection.execute("""
             CREATE TABLE IF NOT EXISTS users (
                 user_id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -47,7 +48,7 @@ class DatabaseManager:
             )
         """)
 
-        # Customers Table
+        # Customer table
         connection.execute("""
             CREATE TABLE IF NOT EXISTS customers (
                 customer_id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -58,11 +59,11 @@ class DatabaseManager:
                 address TEXT NOT NULL,
 
                 FOREIGN KEY (user_id)
-                    REFERENCES users(user_id)
+                REFERENCES users(user_id)
             )
         """)
 
-        # Account Types Table
+        # Account Types table
         connection.execute("""
             CREATE TABLE IF NOT EXISTS account_types (
                 account_type_id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -71,7 +72,7 @@ class DatabaseManager:
             )
         """)
 
-        # Accounts Table
+        # Accounts table
         connection.execute("""
             CREATE TABLE IF NOT EXISTS accounts (
                 account_id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -82,14 +83,14 @@ class DatabaseManager:
                 status TEXT NOT NULL,
 
                 FOREIGN KEY (customer_id)
-                    REFERENCES customers(customer_id),
+                REFERENCES customers(customer_id),
 
                 FOREIGN KEY (account_type_id)
-                    REFERENCES account_types(account_type_id)
+                REFERENCES account_types(account_type_id)
             )
         """)
 
-        # Transactions Table
+        # Transactions table
         connection.execute("""
             CREATE TABLE IF NOT EXISTS transactions (
                 transaction_id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -101,11 +102,11 @@ class DatabaseManager:
                 related_account TEXT,
 
                 FOREIGN KEY (account_id)
-                    REFERENCES accounts(account_id)
+                REFERENCES accounts(account_id)
             )
         """)
 
-        # External Destinations Table
+        # External Destinations table
         connection.execute("""
             CREATE TABLE IF NOT EXISTS external_destinations (
                 destination_id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -115,33 +116,36 @@ class DatabaseManager:
                 destination_account TEXT NOT NULL,
 
                 FOREIGN KEY (account_id)
-                    REFERENCES accounts(account_id)
+                REFERENCES accounts(account_id)
             )
         """)
 
+        # Saves the table creation changes.
         connection.commit()
 
 
+    # Inserts the default Savings account type if it does not already exist.
     def initialize_account_types(self):
         connection = self.connect()
 
-        # Add the default Savings account type
         connection.execute("""
             INSERT OR IGNORE INTO account_types
             (type_name, interest_rate)
             VALUES (?, ?)
         """, ("Savings", 0.0))
 
+        # Saves the account type record.
         connection.commit()
 
 
+    # Initializes the database by creating tables and account types.
     def initialize_database(self):
         self.create_tables()
         self.initialize_account_types()
 
 
+    # Closes the database connection when it is no longer needed.
     def close(self):
-        # Close the database connection
         if self.connection is not None:
             self.connection.close()
             self.connection = None
