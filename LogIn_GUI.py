@@ -1,221 +1,194 @@
-import sys
 from PyQt6.QtWidgets import (
-    QWidget, QLabel, QLineEdit, QPushButton,
-    QCheckBox, QVBoxLayout, QHBoxLayout, QMessageBox
+    QLabel, QPushButton, QVBoxLayout, QHBoxLayout, QFrame
 )
-from PyQt6.QtCore import Qt, pyqtSignal
+from PyQt6.QtCore import Qt, pyqtSignal, QSize
+
+import Theme
+from Widgets import GradientBackground, FormField, make_logo_label
+
+# Text shown in red under an empty box.
+MISSING_IDENTIFIER = "*Missing requirement, enter username/email/contact"
+MISSING_PASSWORD = "*Missing requirement, enter password"
 
 
-
-class LoginWindow(QWidget):
+class LoginWindow(GradientBackground):
 
     # Signals used to communicate with other windows.
     admin_login_requested = pyqtSignal()
     register_requested = pyqtSignal()
+    forgot_password_requested = pyqtSignal()
     login_requested = pyqtSignal(str, str)
-
 
     # Initializes the login window and its interface.
     def __init__(self):
         super().__init__()
 
-        self.setWindowTitle("LocBank - Login")
-        self.setFixedSize(700, 500)
-
-        self.setStyleSheet("""
-            QWidget {
-                background-color: #F4F7FB;
-                font-family: "Segoe UI";
-                color: #1B263B;
-            }
-
-            QLabel {
-                font-size: 14px;
-            }
-
-            QLineEdit {
+        self.setWindowTitle("LocBank")
+        self.setFixedSize(940, 740)
+        self.setStyleSheet(f"""
+            QFrame#LoginCard {{
                 background-color: white;
-                border: 1px solid #B8C7D9;
-                border-radius: 6px;
-                padding: 8px;
-                font-size: 14px;
-            }
+                border-radius: 22px;
+            }}
 
-            QPushButton {
-                background-color: #1D4E89;
-                color: white;
-                border: none;
-                border-radius: 6px;
-                padding: 10px;
-                font-size: 14px;
-            }
+            QPushButton#AdminIcon {{
+                background-color: white;
+                border-radius: 25px;
+                padding: 0px;
+            }}
 
-            QPushButton:hover {
-                background-color: #163A65;
-            }
+            QPushButton#AdminIcon:hover {{
+                background-color: {Theme.LIGHT_BLUE};
+            }}
 
-            QCheckBox {
-                background-color: #DCE8F5;
-                color: #163A65;
-                font-size: 14px;
-                font-weight: bold;
-                spacing: 8px;
-                padding: 8px;
-                border: 1px solid #A9C5E2;
-                border-radius: 6px;
-            }
+            QPushButton#LoginButton {{
+                font-size: 16px;
+                letter-spacing: 1px;
+            }}
         """)
 
         self.create_layout()
 
-
     # Creates and arranges all login window widgets.
     def create_layout(self):
 
-        main_layout = QVBoxLayout()
-        main_layout.setContentsMargins(80, 20, 80, 20)
-        main_layout.setSpacing(8)
+        root = QVBoxLayout()
+        root.setContentsMargins(26, 22, 26, 22)
 
-        # Admin login icon.
-        top_layout = QHBoxLayout()
+        # Administrator login icon (top right corner).
+        top_row = QHBoxLayout()
+        top_row.addStretch()
 
-        self.admin_button = QPushButton("👨‍💼")
-        self.admin_button.setFixedSize(50, 40)
+        self.admin_button = QPushButton()
+        self.admin_button.setObjectName("AdminIcon")
+        self.admin_button.setIcon(Theme.icon("admin"))
+        self.admin_button.setIconSize(QSize(30, 30))
+        self.admin_button.setFixedSize(50, 50)
         self.admin_button.setToolTip("Administrator Login")
+        self.admin_button.setCursor(Qt.CursorShape.PointingHandCursor)
 
-        top_layout.addWidget(self.admin_button)
-        top_layout.addStretch()
+        top_row.addWidget(self.admin_button)
+        root.addLayout(top_row)
 
-        main_layout.addLayout(top_layout)
+        # White login card in the middle of the window.
+        card = QFrame()
+        card.setObjectName("LoginCard")
+        card.setFixedWidth(440)
 
-        # LocBank title.
-        title_label = QLabel("LocBank")
-        title_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        title_label.setStyleSheet("""
-            font-size: 32px;
-            font-weight: bold;
-            color: #163A65;
-        """)
+        layout = QVBoxLayout()
+        layout.setContentsMargins(40, 26, 40, 28)
+        layout.setSpacing(2)
 
-        subtitle_label = QLabel("Online Banking Management System")
-        subtitle_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        layout.addWidget(make_logo_label(190))
+        layout.addSpacing(4)
 
-        main_layout.addWidget(title_label)
-        main_layout.addWidget(subtitle_label)
-
-        main_layout.addSpacing(12)
-
-        # Username, email, or contact number input.
-        username_label = QLabel("Username / Email / Contact Number")
-
-        self.username_input = QLineEdit()
-        self.username_input.setPlaceholderText(
-            "Enter your username, email, or contact number"
-        )
-        self.username_input.setFixedHeight(40)
-
-        main_layout.addWidget(username_label)
-        main_layout.addWidget(self.username_input)
-
-        # Password input.
-        password_label = QLabel("Password")
-
-        self.password_input = QLineEdit()
-        self.password_input.setPlaceholderText("Enter your password")
-        self.password_input.setFixedHeight(40)
-
-        # Hides the password by default.
-        self.password_input.setEchoMode(
-            QLineEdit.EchoMode.Password
+        title = QLabel("Welcome Back")
+        title.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        title.setStyleSheet(
+            f"font-size: 28px; font-weight: bold; color: {Theme.NAVY};"
         )
 
-        main_layout.addWidget(password_label)
-        main_layout.addWidget(self.password_input)
+        subtitle = QLabel("Sign in to continue to your account")
+        subtitle.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        subtitle.setStyleSheet(f"color: {Theme.MUTED}; font-size: 14px;")
 
-        # Show Password checkbox.
-        self.show_password_checkbox = QCheckBox("Show Password")
-        self.show_password_checkbox.setMinimumWidth(150)
-        self.show_password_checkbox.setFixedHeight(38)
-        self.show_password_checkbox.setChecked(False)
+        layout.addWidget(title)
+        layout.addWidget(subtitle)
+        layout.addSpacing(14)
 
-        # Places the checkbox in its own row.
-        checkbox_layout = QHBoxLayout()
-        checkbox_layout.addWidget(self.show_password_checkbox)
-        checkbox_layout.addStretch()
+        self.identifier_field = FormField(
+            "Username / Email / Contact Number",
+            placeholder="Enter your username, email, or contact number"
+        )
+        self.password_field = FormField(
+            "Password", placeholder="Enter your password", password=True
+        )
 
-        main_layout.addLayout(checkbox_layout)
+        layout.addWidget(self.identifier_field)
+        layout.addWidget(self.password_field)
 
-        main_layout.addSpacing(8)
+        # "Forgot password?" link.
+        forgot_row = QHBoxLayout()
+        forgot_row.addStretch()
 
-        # Login button.
-        self.login_button = QPushButton("Login")
-        self.login_button.setFixedHeight(42)
+        self.forgot_button = QPushButton("Forgot password?")
+        self.forgot_button.setObjectName("Link")
+        self.forgot_button.setCursor(Qt.CursorShape.PointingHandCursor)
+        forgot_row.addWidget(self.forgot_button)
 
-        main_layout.addWidget(self.login_button)
+        layout.addLayout(forgot_row)
+        layout.addSpacing(6)
 
-        # Registration button.
+        self.login_button = QPushButton("LOGIN")
+        self.login_button.setObjectName("LoginButton")
+        self.login_button.setFixedHeight(48)
+        self.login_button.setCursor(Qt.CursorShape.PointingHandCursor)
+        layout.addWidget(self.login_button)
+
+        layout.addSpacing(14)
+
+        new_label = QLabel("New to LocBank?")
+        new_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        new_label.setObjectName("Muted")
+        layout.addWidget(new_label)
+
         self.register_button = QPushButton("Create an Account")
-        self.register_button.setFixedHeight(42)
+        self.register_button.setObjectName("Secondary")
+        self.register_button.setFixedHeight(46)
+        self.register_button.setCursor(Qt.CursorShape.PointingHandCursor)
+        layout.addWidget(self.register_button)
 
-        self.register_button.setStyleSheet("""
-            QPushButton {
-                background-color: #DCE8F5;
-                color: #163A65;
-            }
+        card.setLayout(layout)
 
-            QPushButton:hover {
-                background-color: #C5D9EF;
-            }
-        """)
+        card_row = QHBoxLayout()
+        card_row.addStretch()
+        card_row.addWidget(card)
+        card_row.addStretch()
 
-        main_layout.addWidget(self.register_button)
+        root.addStretch()
+        root.addLayout(card_row)
+        root.addStretch()
 
-        # Adds the layout to the window.
-        self.setLayout(main_layout)
+        self.setLayout(root)
 
-        # Connects buttons and checkbox to their methods.
-        self.admin_button.clicked.connect(
-            self.admin_login_requested.emit
-        )
+        # Connects buttons to their methods.
+        self.admin_button.clicked.connect(self.admin_login_requested.emit)
+        self.register_button.clicked.connect(self.register_requested.emit)
+        self.forgot_button.clicked.connect(self.forgot_password_requested.emit)
+        self.login_button.clicked.connect(self.login)
 
-        self.register_button.clicked.connect(
-            self.register_requested.emit
-        )
-
-        self.login_button.clicked.connect(
-            self.login
-        )
-
-        self.show_password_checkbox.stateChanged.connect(
-            self.toggle_password
-        )
-
-
-    # Shows or hides the password based on the checkbox state.
-    def toggle_password(self, state):
-
-        if state:
-            self.password_input.setEchoMode(
-                QLineEdit.EchoMode.Normal
-            )
-        else:
-            self.password_input.setEchoMode(
-                QLineEdit.EchoMode.Password
-            )
-
+        # Pressing Enter in either field also logs in.
+        self.identifier_field.input.returnPressed.connect(self.login)
+        self.password_field.input.returnPressed.connect(self.login)
 
     # Checks the login fields before sending the login request.
+    # Problems are shown in red under the box instead of a pop-up.
     def login(self):
 
-        username = self.username_input.text().strip()
-        password = self.password_input.text()
+        identifier = self.identifier_field.text()
+        password = self.password_field.input.text()
 
-        if username == "" or password == "":
-            QMessageBox.warning(
-                self,
-                "Login Error",
-                "Please enter your username and password."
+        valid = True
+
+        if identifier == "":
+            self.identifier_field.set_error(MISSING_IDENTIFIER)
+            valid = False
+
+        if password == "":
+            self.password_field.set_error(
+                MISSING_PASSWORD, focus=identifier != ""
             )
-            return
+            valid = False
 
-        self.login_requested.emit(username, password)
+        if valid:
+            self.login_requested.emit(identifier, password)
+
+    # Shows a failed-login message in red under the password box.
+    def show_login_error(self, message):
+        self.password_field.set_error(message)
+
+    # Clears the form when the window is shown again.
+    def clear_form(self):
+        self.identifier_field.clear()
+        self.password_field.clear()
+        self.password_field.input.hide_password()
