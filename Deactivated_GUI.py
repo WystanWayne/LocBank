@@ -81,3 +81,4 @@ class DeactivatedDialog(QDialog):
             self.request_button.setEnabled(False)
         else:
             Feedback.show_info(self, result.message, "Request Already Sent")
+            
