@@ -595,102 +595,36 @@ After the upgrade, the version is saved so the upgrade is never repeated.
 
 ### 5.1 Screen Layout
 
-```text
-+--------------------------------------------------+
-|                                        [Admin 🛡] |
-|        +--------------------------------+        |
-|        |            [ LOGO ]            |        |
-|        |          Welcome Back          |        |
-|        |  Sign in to continue to your   |        |
-|        |           account              |        |
-|        |                                |        |
-|        | Username / Email / Contact No. |        |
-|        | [____________________________] |        |
-|        | *Missing requirement, ...      |        |
-|        | Password                       |        |
-|        | [______________________ (eye)] |        |
-|        |            Forgot password?    |        |
-|        |                                |        |
-|        |         [ LOGIN ]              |        |
-|        |        New to LocBank?         |        |
-|        |     [ Create an Account ]      |        |
-|        +--------------------------------+        |
-+--------------------------------------------------+
-```
+**Login Page**
+
+![Login](../screenshots/LoginPage_GUI.png)
 
 The login window has a blue gradient background with a white card in the middle. The **Create an Account** button opens the customer registration form. During registration, the password field must be validated against all five password-strength rules: at least 8 characters, one uppercase letter, one lowercase letter, one number, and one special character. A checklist shows which rules are satisfied. The **Admin Login icon button** (a shield icon) is positioned in the top-right corner, separate from the main customer login controls. Selecting it opens a dedicated administrator login view. The administrator account is already provisioned; users cannot create an administrator account through registration. Customer login accepts a username, email address, or contact number in the same identifier field. **Forgot password?** opens the password recovery window. Missing or incorrect input is shown as red text directly under the related box.
 
 **Customer Registration Form:**
 
-```text
-+----------------------+---------------------------+
-|     [ LOGO ]         |   CREATE YOUR ACCOUNT     |
-|                      |                           |
-|  Join LocBank today  | Full Name      Username   |
-|  - Send money in     | [__________]  [_________] |
-|    seconds           | Contact No.    Email      |
-|  - Connect bank,     | [__________]  [_________] |
-|    GCash, PayPal     | Address                   |
-|  - Earn monthly      | [_______________________] |
-|    interest          | Password   Confirm Pass.  |
-|  - Track every       | [_____(eye)] [_____(eye)] |
-|    transaction       |                           |
-|                      | [ ] At least 8 characters |
-|                      | [ ] One uppercase letter  |
-|                      | [ ] One lowercase letter  |
-|                      | [ ] One number            |
-|                      | [ ] One special character |
-|                      | [ ] Passwords match       |
-|                      |                           |
-|                      | [CREATE ACCOUNT] [Back]   |
-+----------------------+---------------------------+
-```
+![Customer Registration Form](../screenshots\CustomerRegistrationForm_GUI.png)
 
 After the customer accepts the data privacy notice and confirms, the system creates a customer login and a linked Savings account with an initial balance of ₱0.00. The application displays a success message with the new account number and opens the customer dashboard directly.
 
 **Customer Dashboard:**
 
-```text
-+------------+-------------------------------------+
-| [ LOGO ]   | Good morning, Juan                  |
-|            |                                     |
-| Overview   | +-----------------+ +------+ +-----+ |
-| Transac-   | | AVAILABLE       | |Money | |Money| |
-|  tions     | | BALANCE         | |in    | |out  | |
-| My Account | | ₱5,000.00       | +------+ +-----+ |
-|            | | Account No. ... | |Intr. | |Total| |
-|            | +-----------------+ +------+ +-----+ |
-|            | [   Deposit   ] [ Transfer Money ]  |
-|            |                                     |
-|            | Activity chart     Recent transact. |
-| (avatar)   | [ bars per month ] [ table        ] |
-| Juan D.    |                                     |
-| [Logout]   |                                     |
-+------------+-------------------------------------+
-```
+![Customer Dashboard](../screenshots\CustomerDashboard_GUI.png)
 
 The Overview page shows the balance card, monthly statistics, the **Deposit** and **Transfer Money** buttons, a six-month activity chart, and the recent transactions. The **Transactions** page has the search, filter, and sort controls above the history table. The **My Account** page shows the profile photo, account details, the **Edit Information**, **Change Password**, and photo buttons, and the **Connected Bank Accounts** table.
 
 **Administrator Dashboard:**
 
-```text
-+--------------------------------------------------+
-| [LOGO] Administrator Dashboard   (bell) admin [Logout] |
-+--------------------------------------------------+
-| [Customers] [Active] [Inactive] [Balances] [Pending] |
-| [Customers and Accounts] [All Transactions]       |
-| [ Search ...................... ] [All Statuses v] |
-| Name | Username | Contact | Email | Acct | Balance |
-| ...  | ...      | ...     | ...   | ...  | ...     |
-| [Deactivate Account]   [Set Rate] [Apply to All] [Apply Interest] |
-+--------------------------------------------------+
-```
+![Administrator Dashboard](../screenshots\AdminDashboard_GUI.png)
 
 **The Customer and Administrator dashboards** display the functions available to their assigned roles. The Administrator dashboard includes the customer table (sortable, searchable, and filterable by status), the full-details window opened by double-clicking a customer, the activate/deactivate and interest buttons, the all-transactions tab, and a notification bell with a red counter that opens the requests window.
 
-**Screenshot placeholders:**
+**Other GUIs:**
 
-`[LocBank Screenshots](screenshots/LocBank_Screenshots.pdf)`
+![Admin Create Account](../screenshots\AdminCreateAccount_GUI.png)
+![Admin Login](../screenshots\AdminLoginPage_GUI.png)
+![Dashboard: Transaction History](../screenshots\TransactionHistory_GUI.png)
+![Dashboard: My Account](../screenshots\MyAccount_GUI.png)
 
 ### 5.2 GUI Components
 
@@ -908,16 +842,16 @@ After completing the testing process, the LocBank system was evaluated using dif
 | T08A | Duplicate account number | The database rejected a duplicate account number (UNIQUE constraint). | Passed |
 | T08B | Link connected accounts | Bank, GCash, and PayPal accounts were linked and listed. | Passed |
 | T08C | Duplicate connected account | System rejected linking the same account twice with "*This account is already connected". | Passed |
-| T09 | Account balance display | The dashboard showed ₱2,750.00, equal to the database balance, together with the account number and Active status. | Passed |
+| T09 | Account balance display | The dashboard showed ₱0.00, equal to the database balance, together with the account number and Active status. | Passed |
 | T09A | Invalid connected account details | System rejected a missing account name and a card number that was too short. | Passed |
 | T09B | Card number masked | Only the last four digits of the card number were stored. | Passed |
 | T10 | Valid deposit from a connected account | Balance increased from ₱0.00 to ₱5,000.00 and the deposit was recorded with a receipt showing the source and the customer. | Passed |
 | T10A | Deposit from a GCash account | Balance increased by ₱1,000.00 and the deposit was recorded. | Passed |
 | T10B | Deposit from a PayPal account | Balance increased by ₱750.00 and the deposit was recorded. | Passed |
 | T11 | Invalid deposit | System rejected zero, negative, and above-limit amounts and a missing connected account; the balance was unchanged. | Passed |
-| T12 | Transfer to a connected account | Balance decreased by ₱500.00 and the transfer was recorded with the connected account as receiver. | Passed |
+| T12 | Transfer to a connected account | Balance decreased by ₱1,000.00 and the transfer was recorded with the connected account as receiver. | Passed |
 | T13 | Insufficient balance | System rejected the transfer with "Insufficient balance." and kept the original balance unchanged. | Passed |
-| T14 | Internal transfer | Sender's balance decreased by ₱1,000.00 and the receiver's balance increased by ₱1,000.00; both records were saved. | Passed |
+| T14 | Internal transfer | Sender's balance decreased by ₱500.00 and the receiver's balance increased by ₱500.00; both records were saved. | Passed |
 | T14A | Transfer receipt names | The receipt showed the sender and receiver names, and both customers' receipts had the same reference number. | Passed |
 | T14B | Receiver name lookup | The account holder's name was displayed after the account number was entered. | Passed |
 | T14C | Receiver search list | The drop-down list contained the other customers and not the sender's own account. | Passed |
@@ -930,37 +864,62 @@ After completing the testing process, the LocBank system was evaluated using dif
 | T18A | Login after reactivation | A reactivated customer reached the Customer dashboard. | Passed |
 | T19 | Database persistence | Previously saved balances and transactions remained available after closing and reopening the database. | Passed |
 | T20 | Registration rollback | A forced registration failure did not leave incomplete user, customer, or account records. | Passed |
-| T22 | Receipt saved as image | The receipt was saved as a PNG image file. | Passed |
-| T23 | Monthly savings interest | With a monthly rate of 1.25%, ₱10,000.00 earned ₱125.00 and the new balance was ₱10,125.00. | Passed |
-| T23A | Administrator sets the monthly rate | The rate entered as 1.25% was saved as 0.0125. | Passed |
-| T23B | Interest with a zero balance | System refused to apply interest because there was nothing to credit. | Passed |
-| T24 | Interest already credited this month | The system detected the earlier credit so the administrator is warned before repeating it. | Passed |
-| T26 | Deactivated account | Login reported the Inactive status, and deposits and transfers were refused. | Passed |
-| T27 | Reactivation approved | The account became Active and the pending count returned to zero. | Passed |
-| T28 | Reactivation request | The request was sent once; a second request while one was pending was refused. | Passed |
-| T29 | Information change request | The request was saved and the customer's profile stayed unchanged until approval. | Passed |
-| T29A | Second pending information request | System refused a second pending information-change request. | Passed |
-| T30 | Information change approved | The customer's name and address were updated after approval. | Passed |
-| T31 | Information change declined | The customer's profile stayed unchanged after the request was declined. | Passed |
-| T31A | Information change with a registered contact number | The request was rejected because the contact number belongs to another customer. | Passed |
-| T31B | Information change without changes | System refused a request that had no changes. | Passed |
-| T32 | Forgot password with wrong details | System refused to continue when the email address did not match. | Passed |
-| T33 | Forgot password reset | A weak or unchanged password was rejected; the new password worked and the old one stopped working. | Passed |
-| T34 | Change password with a wrong current password | System refused with "*Current password is incorrect". | Passed |
-| T35 | Change password | A weak or unchanged password was rejected; a valid new password was saved and could be used to log in. | Passed |
-| T36 | Profile photo | A picture was cropped, saved, shown, and removed; a file that is not a picture was rejected. | Passed |
-| T37 | Live update between two running windows | The customer window changed from Active to Inactive (buttons disabled) and back to Active after the administrator's changes. | Passed |
-| T38 | Exit (X) confirmation | Cancel kept the dashboard open; confirming closed it. | Passed |
-| T39 | Unexpected error | The error was saved to the log and a message was shown while the program kept running. | Passed |
-| T40 | Upgrade of an older database | Older records were kept, the yearly rate was converted to a monthly rate, the new columns were filled, and a second upgrade changed nothing. | Passed |
+| T21 | Receipt saved as image | The receipt was saved as a PNG image file. | Passed |
+| T22 | Monthly savings interest | With a monthly rate of 1.25%, ₱10,000.00 earned ₱125.00 and the new balance was ₱10,125.00. | Passed |
+| T22A | Administrator sets the monthly rate | The rate entered as 1.25% was saved as 0.0125. | Passed |
+| T22B | Interest with a zero balance | System refused to apply interest because there was nothing to credit. | Passed |
+| T23 | Deactivated account | Login reported the Inactive status, and deposits and transfers were refused. | Passed |
+| T24 | Reactivation approved | The account became Active and the pending count returned to zero. | Passed |
+| T25 | Reactivation request | The request was sent once; a second request while one was pending was refused. | Passed |
+| T26 | Information change request | The request was saved and the customer's profile stayed unchanged until approval. | Passed |
+| T26A | Second pending information request | System refused a second pending information-change request. | Passed |
+| T27 | Information change approved | The customer's gmail updated after approval. | Passed |
+| T28 | Information change declined | The customer's contact number stayed unchanged after the request was declined. | Passed |
+| T28A | Information change with a registered contact number | The request was rejected because the contact number belongs to another customer. | Passed |
+| T28B | Information change without changes | System refused a request that had no changes. | Passed |
+| T29 | Forgot password with wrong details | System refused to continue when the email address did not match. | Passed |
+| T30 | Forgot password reset | A weak or unchanged password was rejected; the new password worked and the old one stopped working. | Passed |
+| T31 | Change password | A weak or unchanged password was rejected; a valid new password was saved and could be used to log in. | Passed |
+| T32 | Profile photo | A picture was cropped, saved, shown, and removed; a file that is not a picture was rejected. | Passed |
+| T33 | Live update between two running windows | The customer window changed from Active to Inactive (buttons disabled) and back to Active after the administrator's changes. | Passed |
+| T34 | Exit (X) confirmation | Cancel kept the dashboard open; confirming closed it. | Passed |
+| T35 | Unexpected error | The error was saved to the log and a message was shown while the program kept running. | Passed |
+| T36 | Upgrade of an older database | Older records were kept, the yearly rate was converted to a monthly rate, the new columns were filled, and a second upgrade changed nothing. | Passed |
 
-Based on the test results, all 73 listed test cases passed. The system successfully performed the expected operations and rejected invalid inputs.
+Based on the test results, all 71 listed test cases passed. The system successfully performed the expected operations and rejected invalid inputs.
 
 ### 7.3 Screenshot Evidence
 
-**Screenshot File:**
-
-`[LocBank Screenshots](screenshots/LocBank_Test_Screenshots.pdf)`
+![T01](../screenshots\T01.png)
+![T02](../screenshots\T02.png)
+![T03](../screenshots\T03.png)
+![T04](../screenshots\T04.png)
+![T05](../screenshots\T05.png)
+![T06](../screenshots\T06.png)
+![T07](../screenshots\T07.png)
+![T08](../screenshots\T08.png)
+![T09](../screenshots\T09.png)
+![T10](../screenshots\T10.png)
+![T11](../screenshots\T11.png)
+![T12](../screenshots\T12.png)
+![T13](../screenshots\T13.png)
+![T14](../screenshots\T14.png)
+![T15](../screenshots\T15.png)
+![T16](../screenshots\T16.png)
+![T17](../screenshots\T17.png)
+![T21](../screenshots\T21.png)
+![T22](../screenshots\T22.png)
+![T23](../screenshots\T23.png)
+![T24](../screenshots\T24.png)
+![T25](../screenshots\T25.png)
+![T26](../screenshots\T26.png)
+![T27](../screenshots\T27.png)
+![T28](../screenshots\T28.png)
+![T29](../screenshots\T29.png)
+![T30](../screenshots\T30.png)
+![T31](../screenshots\T31.png)
+![T32](../screenshots\T32.png)
+![T34](../screenshots\T34.png)
 
 ### 7.4 Debugging and Verification
 
@@ -1084,8 +1043,8 @@ LocBank/
 │   └── profiles/
 │
 ├── screenshots/
-│   ├── LocBank_Screenshots.pdf
-│   └── LocBank_Test_Screenshots.pdf
+│   ├── (gui images)
+│   ├── (test cases images)
 │
 └── readme/
     ├── CS26_Exam2_Desabille_WystanWayne.md
